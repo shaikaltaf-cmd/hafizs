@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html>
+<head>
+        <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6366f1" />
+    <title>Alarm App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f3f4f6;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        nav {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-links a {
+            padding: 0.5rem 1rem;
+            color: #6b7280;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: #f3f4f6;
+            color: var(--primary);
+        }
+
+        .clock-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #clock {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-family: 'Courier New', monospace;
+        }
+
+        .time-format-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: var(--dark);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .alarm-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alarm-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .alarm-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .alarm-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .alarm-time {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            font-family: 'Courier New', monospace;
+        }
+
+        .alarm-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .alarm-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .alarm-status {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .alarm-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #cbd5e0;
+            border-radius: 34px;
+            transition: 0.4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.4s;
+        }
+
+        input:checked + .slider {
+            background: var(--secondary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .display-container {
+            background: white;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .time-display {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--dark);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .timer-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .time-input {
+            text-align: center;
+        }
+
+        .time-input label {
+            display: block;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .time-input input {
+            width: 80px;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Auto-adjust for different screen sizes */
+        @media (max-width: 1200px) {
+            main {
+                padding: 0 1rem;
+            }
+            .nav-container {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 0.5rem;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .clock-display {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            main {
+                margin: 1rem auto;
+                padding: 0 0.5rem;
+            }
+            
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .alarm-card {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .alarm-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            
+            .alarm-time {
+                font-size: 1.5rem;
+            }
+            
+            .time-display {
+                font-size: 2.5rem;
+            }
+            
+            .display-container {
+                padding: 2rem 1rem;
+            }
+            
+            .timer-inputs {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .time-input input {
+                width: 60px;
+                font-size: 1.2rem;
+            }
+            
+            .controls {
+                gap: 0.5rem;
+            }
+            
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .nav-links a {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .time-display {
+                font-size: 2rem;
+            }
+            
+            .alarm-time {
+                font-size: 1.2rem;
+            }
+            
+            .page-header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .card {
+                padding: 1rem;
+            }
+            
+            .form-control {
+                padding: 0.6rem;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .display-container {
+                padding: 1.5rem;
+            }
+            
+            .time-display {
+                font-size: 2rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .page-header {
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            body {
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+        }
+
+        /* Auto-fit content */
+        .container {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        /* Ensure buttons are touch-friendly */
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .toggle-switch {
+                width: 60px;
+                height: 34px;
+            }
+            
+            .slider:before {
+                height: 26px;
+                width: 26px;
+                left: 4px;
+                bottom: 4px;
+            }
+            
+            input:checked + .slider:before {
+                transform: translateX(26px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a onclick="showPage('alarms')" class="logo"> ALARM</a>
+            <div class="nav-links">
+                <a onclick="showPage('alarms')" id="nav-alarms" class="active">Alarms</a>
+                <a onclick="showPage('stopwatch')" id="nav-stopwatch">Stopwatch</a>
+                <a onclick="showPage('timer')" id="nav-timer">Timer</a>
+            </div>
+            <div class="clock-display">
+                <div id="clock"></div>
+                <button onclick="app.toggleTimeFormat()" class="time-format-btn">12/24</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Alarms Page -->
+        <div id="alarms-page" class="page">
+            <div class="page-header">
+                <h1> My Alarms</h1>
+                <p>Manage your alarms and never miss an important moment</p>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <button onclick="showPage('create')" class="btn btn-primary">+ Add New Alarm</button>
+            </div>
+            <div class="alarm-list" id="alarms-container">
+                <div class="empty-state">
+                    <div class="empty-icon"></div>
+                    <p>No alarms set yet</p>
+                    <button onclick="showPage('create')" class="btn btn-primary">Create Your First Alarm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Alarm Page -->
+        <div id="create-page" class="page hidden">
+            <div class="page-header">
+                <h1>⏰ Create New Alarm</h1>
+                <p>Set up a new alarm to stay on schedule</p>
+            </div>
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <form id="alarm-form">
+                    <div class="form-group">
+                        <label for="time"> Time</label>
+                        <input type="time" id="time" class="form-control" required="required" />
+                    </div>
+                    <div class="form-group">
+                        <label for="label"> Label</label>
+                        <input type="text" id="label" class="form-control" placeholder="e.g., Wake up, Meeting, Workout">
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" onclick="showPage('alarms')" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Alarm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Stopwatch Page -->
+        <div id="stopwatch-page" class="page hidden">
+            <div class="page-header">
+                <h1>Stopwatch</h1>
+                <p>Track time with precision</p>
+            </div>
+            <div class="display-container">
+                <div class="time-display" id="stopwatch-display">00:00:00</div>
+                <div class="controls">
+                    <button id="start-stop-btn" onclick="toggleStopwatch()" class="btn btn-primary"> Start</button>
+                    <button id="reset-btn" onclick="resetStopwatch()" class="btn btn-secondary"> Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer Page -->
+        <div id="timer-page" class="page hidden">
+            <div class="page-header">
+                <h1> Timer</h1>
+                <p>Set a countdown timer</p>
+            </div>
+            <div class="timer-inputs">
+                <div class="time-input">
+                    <label>Hours</label>
+                    <input type="number" id="hours" min="0" max="23" value="0">
+                </div>
+                <div class="time-input">
+                    <label>Minutes</label>
+                    <input type="number" id="minutes" min="0" max="59" value="5">
+                </div>
+                <div class="time-input">
+                    <label>Seconds</label>
+                    <input type="number" id="seconds" min="0" max="59" value="0">
+                </div>
+            </div>
+            <div class="display-container">
+                <div class="time-display" id="timer-display">05:00</div>
+                <div class="controls">
+                    <button id="timer-start-btn" onclick="startTimer()" class="btn btn-success"> Start</button>
+                    <button id="timer-stop-btn" onclick="stopTimer()" class="btn btn-secondary">Pause</button>
+                    <button id="timer-reset-btn" onclick="resetTimer()" class="btn btn-secondary"> Reset</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class AlarmApp {
+            constructor() {
+                this.alarms = JSON.parse(localStorage.getItem('alarms')) || [];
+                this.is24Hour = JSON.parse(localStorage.getItem('is24Hour')) || false;
+                this.stopwatchTime = 0;
+                this.stopwatchInterval = null;
+                this.timerTime = 0;
+                this.timerInterval = null;
+                this.notificationPermission = false;
+                this.init();
+            }
+
+            async init() {
+                this.updateClock();
+                setInterval(() => this.updateClock(), 1000);
+                this.checkAlarms();
+                setInterval(() => this.checkAlarms(), 1000);
+                await this.setupNotifications();
+            }
+
+            async setupNotifications() {
+                if ('Notification' in window) {
+                    if (Notification.permission === 'default') {
+                        const permission = await Notification.requestPermission();
+                        this.notificationPermission = permission === 'granted';
+                    } else {
+                        this.notificationPermission = Notification.permission === 'granted';
+                    }
+                }
+            }
+
+            updateClock() {
+                const clockEl = document.getElementById('clock');
+                if (!clockEl) return;
+                
+                const now = new Date();
+                const timeStr = this.is24Hour ? 
+                    now.toLocaleTimeString('en-US', { hour12: false }) :
+                    now.toLocaleTimeString('en-US', { hour12: true });
+                
+                clockEl.textContent = timeStr;
+            }
+
+            toggleTimeFormat() {
+                this.is24Hour = !this.is24Hour;
+                localStorage.setItem('is24Hour', JSON.stringify(this.is24Hour));
+                this.updateClock();
+                this.renderAlarms();
+            }
+
+            addAlarm(time, label) {
+                const alarm = {
+                    id: Date.now(),
+                    time,
+                    label: label || 'Alarm',
+                    active: true
+                };
+                this.alarms.push(alarm);
+                this.saveAlarms();
+            }
+
+            deleteAlarm(id) {
+                this.alarms = this.alarms.filter(alarm => alarm.id !== parseInt(id));
+                this.saveAlarms();
+            }
+
+            toggleAlarm(id) {
+                const alarm = this.alarms.find(a => a.id === parseInt(id));
+                if (alarm) {
+                    alarm.active = !alarm.active;
+                    this.saveAlarms();
+                }
+            }
+
+            saveAlarms() {
+                localStorage.setItem('alarms', JSON.stringify(this.alarms));
+                this.renderAlarms();
+            }
+
+            renderAlarms() {
+                const container = document.getElementById('alarms-container');
+                if (!container) return;
+
+                if (this.alarms.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon"></div>
+                            <p>No alarms set yet</p>
+                            <button onclick="showPage('create')" class="btn btn-primary">Create Your First Alarm</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.alarms.map(alarm => `
+                    <div class="alarm-card">
+                        <div class="alarm-info">
+                            <div class="alarm-time">${this.formatTime(alarm.time)}</div>
+                            <div class="alarm-details">
+                                <div class="alarm-label">${alarm.label}</div>
+                                <div class="alarm-status">${alarm.active ? 'Active' : 'Inactive'}</div>
+                            </div>
+                        </div>
+                        <div class="alarm-actions">
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${alarm.active ? 'checked' : ''} onchange="app.toggleAlarm(${alarm.id})">
+                                <span class="slider"></span>
+                            </label>
+                            <button onclick="app.deleteAlarm(${alarm.id})" class="delete-btn">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            formatTime(time24) {
+                if (this.is24Hour) return time24;
+                
+                const [hours, minutes] = time24.split(':');
+                const hour12 = hours % 12 || 12;
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                return `${hour12}:${minutes} ${ampm}`;
+            }
+
+checkAlarms() {
+                const now = new Date();
+                const currentTime = now.toTimeString().slice(0, 5);
+                
+                this.alarms.forEach(alarm => {
+                    if (alarm.active && alarm.time === currentTime && !alarm.triggered) {
+                        alarm.triggered = true;
+                        this.triggerAlarm(alarm);
+                    }
+                    if (alarm.triggered && alarm.time !== currentTime) {
+                        alarm.triggered = false;
+                    }
+                });
+            }
+
+            async triggerAlarm(alarm) {
+                this.startContinuousAlarm(alarm);
+                await this.showMobileNotification('🔔 Alarm Alert!', `${alarm.label} - ${this.formatTime(alarm.time)}`);
+                this.showVisualAlert(alarm);
+                this.vibrateDevice([500, 200, 500, 200, 500]);
+            }
+
+            async showMobileNotification(title, body, tag = 'alarm') {
+                if (!this.notificationPermission) {
+                    const permission = await Notification.requestPermission();
+                    this.notificationPermission = permission === 'granted';
+                }
+
+                if (this.notificationPermission) {
+                    const options = {
+                        body: body,
+                        icon: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#6366f1"/><text x="50" y="65" font-size="40" text-anchor="middle" fill="white">⏰</text></svg>'),
+                        badge: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#ef4444"/><text x="50" y="65" font-size="40" text-anchor="middle" fill="white">!</text></svg>'),
+                        tag: tag,
+                        requireInteraction: true,
+                        silent: false,
+                        vibrate: [500, 200, 500, 200, 500]
+                    };
+
+                    new Notification(title, options);
+                }
+            }
+
+            vibrateDevice(pattern) {
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(pattern);
+                }
+            }
+
+            startContinuousAlarm(alarm) {
+                this.currentAlarmInterval = setInterval(() => {
+                    this.playAlarmSound();
+                }, 2000);
+                this.playAlarmSound();
+            }
+
+            stopContinuousAlarm() {
+                if (this.currentAlarmInterval) {
+                    clearInterval(this.currentAlarmInterval);
+                    this.currentAlarmInterval = null;
+                }
+            }
+
+            playAlarmSound() {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                const playBeep = (frequency, duration, delay = 0) => {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = frequency;
+                        oscillator.type = 'sine';
+                        
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + duration);
+                    }, delay);
+                };
+
+                for (let i = 0; i < 6; i++) {
+                    playBeep(800, 0.3, i * 400);
+                    playBeep(600, 0.3, i * 400 + 200);
+                }
+            }
+
+            showVisualAlert(alarm) {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.8);
+                    z-index: 10000;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    animation: pulse 1s infinite;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    background: white;
+                    padding: 2rem;
+                    border-radius: 12px;
+                    text-align: center;
+                    max-width: 400px;
+                    margin: 1rem;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                `;
+
+                modal.innerHTML = `
+                    <div style="font-size: 4rem; margin-bottom: 1rem;"></div>
+                    <h2 style="color: #ef4444; margin-bottom: 1rem;">TIME'S UP!</h2>
+                    <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">${alarm.label}</p>
+                    <p style="color: #6b7280; margin-bottom: 2rem;">${this.formatTime(alarm.time)}</p>
+                    <button onclick="app.stopContinuousAlarm(); this.parentElement.parentElement.remove();" 
+                            style="padding: 0.75rem 1.5rem; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem;">Stop Alarm</button>
+                `;
+
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                setTimeout(() => {
+                    if (document.body.contains(overlay)) {
+                        this.stopContinuousAlarm();
+                        overlay.remove();
+                    }
+                }, 30000);
+            }
+        }
+
+        let stopwatchTime = 0;
+        let stopwatchInterval = null;
+        let timerTime = 0;
+        let timerInterval = null;
+
+        function toggleStopwatch() {
+            const btn = document.getElementById('start-stop-btn');
+            if (stopwatchInterval) {
+                clearInterval(stopwatchInterval);
+                stopwatchInterval = null;
+                btn.innerHTML = ' Start';
+                showStopwatchNotification();
+            } else {
+                stopwatchInterval = setInterval(() => {
+                    stopwatchTime++;
+                    updateStopwatchDisplay();
+                }, 10);
+                btn.innerHTML = 'Stop';
+            }
+        }
+
+        function showStopwatchNotification() {
+            const minutes = Math.floor(stopwatchTime / 6000);
+            const seconds = Math.floor((stopwatchTime % 6000) / 100);
+            const centiseconds = stopwatchTime % 100;
+            const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}:${centiseconds.toString().padStart(2, '0')}`;
+            
+            app.showMobileNotification('⏱️ Stopwatch Stopped', `Final time: ${timeStr}`, 'stopwatch');
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchInterval = null;
+            stopwatchTime = 0;
+            updateStopwatchDisplay();
+            document.getElementById('start-stop-btn').innerHTML = ' Start';
+        }
+
+        function updateStopwatchDisplay() {
+            const display = document.getElementById('stopwatch-display');
+            if (display) {
+                const minutes = Math.floor(stopwatchTime / 6000);
+                const seconds = Math.floor((stopwatchTime % 6000) / 100);
+                const centiseconds = stopwatchTime % 100;
+                display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}:${centiseconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function startTimer() {
+            const hours = parseInt(document.getElementById('hours').value) || 0;
+            const minutes = parseInt(document.getElementById('minutes').value) || 0;
+            const seconds = parseInt(document.getElementById('seconds').value) || 0;
+            
+            timerTime = (hours * 3600) + (minutes * 60) + seconds;
+            
+            if (timerTime > 0) {
+                timerInterval = setInterval(() => {
+                    timerTime--;
+                    updateTimerDisplay();
+                    
+if (timerTime <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        app.startContinuousTimer();
+                        app.showTimerAlert();
+                    }
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('hours').value = 0;
+            document.getElementById('minutes').value = 5;
+            document.getElementById('seconds').value = 0;
+            timerTime = 300;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            if (display) {
+                const hours = Math.floor(timerTime / 3600);
+                const minutes = Math.floor((timerTime % 3600) / 60);
+                const seconds = timerTime % 60;
+                
+                if (hours > 0) {
+                    display.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            
+            // Add active class to selected nav link
+            const navLink = document.getElementById('nav-' + pageId);
+            if (navLink) {
+                navLink.classList.add('active');
+            }
+        }
+
+const app = new AlarmApp();
+
+        // Add timer continuous sound function
+        app.startContinuousTimer = function() {
+            this.currentTimerInterval = setInterval(() => {
+                this.playAlarmSound();
+            }, 2000);
+            this.playAlarmSound();
+        };
+
+        app.stopContinuousTimer = function() {
+            if (this.currentTimerInterval) {
+                clearInterval(this.currentTimerInterval);
+                this.currentTimerInterval = null;
+            }
+        };
+
+        // Add timer alert function
+        app.showTimerAlert = function() {
+            this.showMobileNotification('⏲️ Timer Finished!', 'Your countdown timer has reached zero', 'timer');
+            this.vibrateDevice([1000, 500, 1000, 500, 1000]);
+
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            `;
+
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                background: white;
+                padding: 2rem;
+                border-radius: 12px;
+                text-align: center;
+                max-width: 400px;
+                margin: 1rem;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            `;
+
+            modal.innerHTML = `
+                <div style="font-size: 4rem; margin-bottom: 1rem;"></div>
+                <h2 style="color: #ef4444; margin-bottom: 1rem;">TIME'S UP!</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Timer finished</p>
+                <button onclick="app.stopContinuousTimer(); this.parentElement.parentElement.remove();" 
+                        style="padding: 0.75rem 1.5rem; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem;">Stop Timer</button>
+            `;
+
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+        };
+
+// Enhanced mobile notification setup
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && app.currentAlarmInterval) {
+                app.stopContinuousAlarm();
+            }
+            if (document.visibilityState === 'visible' && app.currentTimerInterval) {
+                app.stopContinuousTimer();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            app.renderAlarms();
+            updateTimerDisplay();
+            
+            // Request notification permission with user interaction
+            document.body.addEventListener('click', async () => {
+                if (!app.notificationPermission && 'Notification' in window) {
+                    const permission = await Notification.requestPermission();
+                    app.notificationPermission = permission === 'granted';
+                }
+            }, { once: true });
+            
+            const form = document.getElementById('alarm-form');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const time = document.getElementById('time').value;
+                    const label = document.getElementById('label').value;
+                    
+                    if (time) {
+                        app.addAlarm(time, label);
+                        showPage('alarms');
+                        // Clear form
+                        document.getElementById('time').value = '';
+                        document.getElementById('label').value = '';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
